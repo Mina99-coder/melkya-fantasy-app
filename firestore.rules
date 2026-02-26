@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'minagorg741@gmail.com';
+    }
+
+    // Function to check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Users collection: users can read/write their own document
+    match /users/{userId} {
+      allow read: if isAuth(); // Allow others to read (for leaderboards etc)
+      allow write: if request.auth.uid == userId || isAdmin();
+    }
+
+    // Players collection: anyone logged in can read, only admin can write
+    match /players/{playerId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Player stats collection: anyone logged in can read, only admin can write
+    match /player_stats/{statId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+  }
+}
